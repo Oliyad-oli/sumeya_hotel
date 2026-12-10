@@ -1,0 +1,8 @@
+{
+  "name": "Sumeya Hotel & Hotel Management System",
+  "description": "Comprehensive hotel website and operational management system for Sumeya Hotel in Harar, Ethiopia, with reservations, cashier billing, manager analytics, and admin RBAC control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
