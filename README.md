@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+Sumeya Hotel Management System
 
-# Run and deploy your AI Studio app
+A full-stack hotel management and booking platform designed for Sumeya Hotel. This application streamlines room reservations, guest check-ins, daily hospitality services, and administrative operations in one unified system.
 
-This contains everything you need to run your app locally.
+Key Features
 
-View your app in AI Studio: https://ai.studio/apps/70452f49-333b-4c73-abc0-2e22765e6bb7
+• Room Showcase & Online Reservations: Browse available rooms, amenities, and rates with instant booking capabilities.
+• Front Desk & Guest Management: Manage check-ins, check-outs, room assignments, and active guest records.
+• Dining & Hotel Services: Highlight on-site dining options, room service, and guest amenities.
+• Admin Dashboard: Monitor occupancy, track bookings, and oversee daily hotel operations.
+• Responsive Interface: Optimized for desktop, tablet, and mobile devices.
 
-## Run Locally
+Run Locally
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Prerequisites: Node.js
+1. Install dependencies:bash
+npm install
+Use code with caution.
+2. Configure your environment variables in .env (or .env.local) as needed for your local setup.
+3. Run the application:bash
+npm run dev
+Use code with caution.
