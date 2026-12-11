@@ -163,12 +163,12 @@ export function BookingModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto"
+      className="booking-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-wizard-title"
     >
-      <div className="relative w-full max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div className="booking-modal-panel relative w-full max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
         <div className="bg-[#0F3D3E] text-white px-6 py-5 flex items-center justify-between no-print">
           <div>
             <p className="text-xs font-medium text-[#E2BE5B]">

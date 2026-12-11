@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Menu, X, Calendar, UserCheck, Search, Globe } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import type { PublicPage, SupportedLanguage } from '../../types/index.ts';
@@ -19,6 +20,22 @@ export function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
   const navItems: { id: PublicPage; label: string }[] = [
     { id: 'home', label: t.navHome },
     { id: 'rooms', label: t.navRooms },
@@ -35,6 +52,7 @@ export function Navbar() {
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Extracted Hotel Emblem + Single-line Brand Wordmark */}
@@ -63,7 +81,7 @@ export function Navbar() {
                 key={item.id}
                 type="button"
                 onClick={() => handleNavigate(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
+                className={`nav-link relative py-1 whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'text-[#0F3D3E] font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C59B27]'
                     : 'hover:text-[#0F3D3E]'
@@ -145,68 +163,98 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
             className="p-2 rounded-lg text-slate-700 hover:bg-slate-100"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+    </header>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-3 shadow-lg">
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { id: 'home' as PublicPage, label: t.navHome },
-              { id: 'rooms' as PublicPage, label: t.navRooms },
-              { id: 'amenities' as PublicPage, label: t.navServices },
-              { id: 'restaurant' as PublicPage, label: t.navDining },
-              { id: 'explore' as PublicPage, label: t.navHarar },
-              { id: 'about' as PublicPage, label: t.navAbout },
-              { id: 'gallery' as PublicPage, label: t.navGallery },
-              { id: 'contact' as PublicPage, label: t.navContact },
-            ].map((item) => (
+      {mobileMenuOpen && createPortal(
+        <div className="mobile-nav-backdrop fixed inset-0 z-[60] lg:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 h-full w-full bg-slate-950/50"
+          />
+          <aside
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="mobile-nav-drawer absolute right-0 top-0 z-10 flex h-full w-[88vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white px-5 pb-6 pt-5 shadow-2xl"
+          >
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
+              <span className="font-serif text-xl font-bold text-[#0F3D3E]">{t.brandName}</span>
               <button
-                key={item.id}
                 type="button"
-                onClick={() => handleNavigate(item.id)}
-                className={`text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
-                  currentPage === item.id
-                    ? 'bg-[#0F3D3E] text-white'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
+                aria-label="Close navigation menu"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100"
               >
-                {item.label}
+                <X className="h-5 w-5" />
               </button>
-            ))}
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              {(['en', 'am', 'om'] as SupportedLanguage[]).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => setLanguage(lang)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold uppercase ${
-                    language === lang ? 'bg-[#C59B27] text-white' : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  {lang}
-                </button>
-              ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <nav aria-label="Mobile Navigation" className="space-y-1">
+              {[
+                { id: 'home' as PublicPage, label: t.navHome },
+                { id: 'rooms' as PublicPage, label: t.navRooms },
+                { id: 'amenities' as PublicPage, label: t.navServices },
+                { id: 'restaurant' as PublicPage, label: t.navDining },
+                { id: 'explore' as PublicPage, label: t.navHarar },
+                { id: 'about' as PublicPage, label: t.navAbout },
+                { id: 'gallery' as PublicPage, label: t.navGallery },
+                { id: 'contact' as PublicPage, label: t.navContact },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavigate(item.id)}
+                  className={`mobile-nav-link block min-h-12 w-full rounded-xl px-4 py-3 text-left text-base font-medium ${
+                    currentPage === item.id
+                      ? 'bg-[#0F3D3E] text-white'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Language</p>
+              <div className="flex items-center gap-2">
+                {(['en', 'am', 'om'] as SupportedLanguage[]).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setLanguage(lang)}
+                    className={`min-h-10 min-w-12 rounded-lg px-3 text-xs font-semibold uppercase ${
+                      language === lang ? 'bg-[#C59B27] text-white' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-2 border-t border-slate-200 pt-4">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setLookupModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="h-4 w-4" />
                 {t.myBooking}
               </button>
 
@@ -217,14 +265,15 @@ export function Navbar() {
                   if (currentUser) setViewMode('dashboard');
                   else setAuthModalOpen(true);
                 }}
-                className="px-3 py-2 rounded-lg bg-[#0F3D3E] text-white text-xs font-semibold"
+                className="min-h-12 rounded-xl bg-[#0F3D3E] px-4 text-sm font-semibold text-white"
               >
                 {currentUser ? t.openDashboard : t.signIn}
               </button>
             </div>
-          </div>
-        </div>
+          </aside>
+        </div>,
+        document.body
       )}
-    </header>
+    </>
   );
 }

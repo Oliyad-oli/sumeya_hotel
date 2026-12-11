@@ -69,7 +69,9 @@ function AppShell() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <div className="flex-1">{renderPublicPage()}</div>
+      <div key={currentPage} className="flex-1 public-page-transition">
+        {renderPublicPage()}
+      </div>
       <Footer />
       <AuthModal />
       <BookingModal />

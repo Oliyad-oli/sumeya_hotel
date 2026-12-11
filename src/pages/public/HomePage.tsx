@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   MapPin,
@@ -46,6 +46,44 @@ export function HomePage() {
   const [searchCheckOut, setSearchCheckOut] = useState(plusThree);
   const [searchGuests, setSearchGuests] = useState(2);
   const [searchCategory, setSearchCategory] = useState<RoomCategoryId | 'all'>('all');
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root) return;
+
+    const elements = root.querySelectorAll<HTMLElement>('[data-scroll-reveal]');
+    elements.forEach((element) => {
+      const parent = element.parentElement;
+      if (parent?.hasAttribute('data-reveal-stagger')) {
+        const siblings = Array.from(parent.children).filter((child) =>
+          child.hasAttribute('data-scroll-reveal')
+        );
+        element.style.setProperty('--reveal-delay', `${siblings.indexOf(element) * 90}ms`);
+      }
+      element.classList.add('scroll-reveal-ready');
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,173 +99,132 @@ export function HomePage() {
   const topServices = services.slice(0, 6);
 
   return (
-    <main className="bg-[#FAF8F5] text-[#0F3D3E]">
+    <main ref={mainRef} className="bg-[#FAF8F5] text-[#0F3D3E]">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-[#0F3D3E] text-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-            {/* Hero Copy */}
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-              <p className="text-xs sm:text-sm font-medium text-[#E2BE5B] tracking-wide">
-                Charleville Avenue · Silase Area, Harar · Ethiopia
-              </p>
+      <section className="hero-section relative isolate overflow-hidden text-white">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 bg-cover bg-center"
+          style={{ backgroundImage: `url("${HOTEL_IMAGES.exterior}")` }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#071E1F]/50 via-[#071E1F]/20 to-[#071E1F]/5"
+        />
 
-              <h1 className="font-serif font-bold text-3xl sm:text-5xl lg:text-[3.25rem] leading-[1.1] tracking-tight text-white">
-                {cms.heroTitle}
-              </h1>
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+          <div className="max-w-2xl space-y-5" data-scroll-reveal>
+            <p className="text-xs sm:text-sm font-semibold text-[#F2D77E] tracking-wide">
+              Charleville Avenue · Harar, Ethiopia
+            </p>
 
-              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-                {cms.heroSubtitle}
-              </p>
+            <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-tight text-white">
+              Welcome to Sumeya Hotel
+            </h1>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#C59B27] hover:bg-[#AD861E] text-white font-semibold text-sm transition-colors shadow-sm"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>{t.bookRoom}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage('rooms')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/40 hover:border-white hover:bg-white/10 text-white font-semibold text-sm transition-colors"
-                >
-                  <span>{t.exploreRooms}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
+            <p className="text-base sm:text-lg text-white leading-relaxed max-w-xl">
+              Warm hospitality and timeless comfort in the heart of Harar.
+            </p>
 
-              <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs sm:text-sm">
-                <div>
-                  <span className="text-slate-400 block">Check-In / Out</span>
-                  <span className="font-semibold text-white">
-                    {settings.checkInTime} / {settings.checkOutTime}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block">Property Policy</span>
-                  <span className="font-semibold text-white">100% Smoke-Free</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block">24/7 Reception</span>
-                  <span className="font-mono font-semibold text-[#E2BE5B] tabular-nums whitespace-nowrap">
-                    {settings.receptionPhone}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Architectural Photography */}
-            <div className="lg:col-span-6 relative min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-white/15">
-              <HotelImage
-                src={HOTEL_IMAGES.exterior}
-                alt="Sumeya Hotel exterior facade, red entrance canopy, palm trees, and gated front courtyard parking in Silase, Harar"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A292A]/95 via-[#0A292A]/40 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
-                <div>
-                  <p className="text-xs text-[#E2BE5B] font-medium">
-                    Silase Commercial District · 10 min from Jugol Old City
-                  </p>
-                  <p className="font-serif text-lg font-semibold mt-0.5">
-                    Warm Harari Architecture & Modern Comfort
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentUser) setViewMode('dashboard');
-                    else setAuthModalOpen(true);
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-xs text-xs font-semibold text-white border border-white/25 transition-colors"
-                >
-                  {currentUser ? 'My Account' : 'Guest & Staff Sign In'}
-                </button>
-              </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
+              <button
+                type="button"
+                onClick={() => openBookingModal()}
+                className="interactive-lift inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#C59B27] hover:bg-[#AD861E] text-white font-semibold text-sm shadow-sm"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Book Your Stay</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage('rooms')}
+                className="interactive-lift inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 rounded-xl border border-white/70 hover:border-white hover:bg-white/10 text-white font-semibold text-sm"
+              >
+                <span>Explore Rooms</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
-
-          {/* 4-Column Quick Availability Search Strip */}
-          <form
-            onSubmit={handleHeroSearch}
-            className="mt-10 bg-white text-[#0F3D3E] rounded-2xl p-4 sm:p-5 shadow-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end"
-          >
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                {t.checkInLabel}
-              </label>
-              <input
-                type="date"
-                required
-                value={searchCheckIn}
-                onChange={(e) => setSearchCheckIn(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                {t.checkOutLabel}
-              </label>
-              <input
-                type="date"
-                required
-                value={searchCheckOut}
-                onChange={(e) => setSearchCheckOut(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                {t.guestsLabel}
-              </label>
-              <select
-                value={searchGuests}
-                onChange={(e) => setSearchGuests(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-              >
-                {[1, 2, 3].map((num) => (
-                  <option key={num} value={num}>
-                    {num} Guest{num > 1 ? 's' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                {t.roomTypeLabel}
-              </label>
-              <select
-                value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value as RoomCategoryId | 'all')}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-              >
-                <option value="all">{t.allCategories}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-[#0F3D3E] hover:bg-[#165253] text-white font-semibold text-sm transition-colors"
-            >
-              {t.searchRooms}
-            </button>
-          </form>
         </div>
       </section>
 
+      <section className="bg-[#FAF8F5] px-4 py-6 sm:px-6 lg:px-8" data-scroll-reveal>
+        <form
+          onSubmit={handleHeroSearch}
+          className="booking-search max-w-7xl mx-auto bg-white text-[#0F3D3E] rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end"
+        >
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              {t.checkInLabel}
+            </label>
+            <input
+              type="date"
+              required
+              value={searchCheckIn}
+              onChange={(e) => setSearchCheckIn(e.target.value)}
+              className="booking-search-field w-full min-h-12 px-3.5 py-3 rounded-xl border border-slate-300 text-sm tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              {t.checkOutLabel}
+            </label>
+            <input
+              type="date"
+              required
+              value={searchCheckOut}
+              onChange={(e) => setSearchCheckOut(e.target.value)}
+              className="booking-search-field w-full min-h-12 px-3.5 py-3 rounded-xl border border-slate-300 text-sm tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              {t.guestsLabel}
+            </label>
+            <select
+              value={searchGuests}
+              onChange={(e) => setSearchGuests(Number(e.target.value))}
+              className="booking-search-field w-full min-h-12 px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              {[1, 2, 3].map((num) => (
+                <option key={num} value={num}>
+                  {num} Guest{num > 1 ? 's' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              {t.roomTypeLabel}
+            </label>
+            <select
+              value={searchCategory}
+              onChange={(e) => setSearchCategory(e.target.value as RoomCategoryId | 'all')}
+              className="booking-search-field w-full min-h-12 px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="all">{t.allCategories}</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            className="interactive-lift w-full min-h-12 py-3 px-4 rounded-xl bg-[#0F3D3E] hover:bg-[#165253] text-white font-semibold text-sm"
+          >
+            {t.searchRooms}
+          </button>
+        </form>
+      </section>
+
       {/* 2. FEATURED ACCOMMODATIONS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" data-scroll-reveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#C59B27] tracking-wide">
@@ -247,7 +244,7 @@ export function HomePage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7" data-reveal-stagger>
           {featuredCategories.map((cat) => {
             const availUnits = rooms.filter(
               (r) => r.categoryId === cat.id && r.status === 'available'
@@ -256,7 +253,8 @@ export function HomePage() {
             return (
               <article
                 key={cat.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-[#C59B27]/70 transition-colors"
+                data-scroll-reveal
+                className="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-[#C59B27]/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                   <HotelImage
@@ -311,16 +309,16 @@ export function HomePage() {
       </section>
 
       {/* 3. ABOUT OUR HOTEL */}
-      <section className="bg-white border-y border-slate-200/80 py-16">
+      <section className="bg-white border-y border-slate-200/80 py-16" data-scroll-reveal>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 min-h-[300px]">
+          <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 min-h-[300px]" data-scroll-reveal>
             <HotelImage
               src={HOTEL_IMAGES.reception}
               alt="Sumeya Hotel wood and granite reception desk with Welcome signage in Silase, Harar"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-5" data-scroll-reveal>
             <p className="text-xs font-semibold text-[#C59B27]">
               Silase Landmark · Charleville Avenue
             </p>
@@ -362,7 +360,7 @@ export function HomePage() {
       </section>
 
       {/* 4. SERVICES & FACILITIES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" data-scroll-reveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#C59B27]">
@@ -382,11 +380,12 @@ export function HomePage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-reveal-stagger>
           {topServices.map((srv) => (
             <div
               key={srv.id}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
+              data-scroll-reveal
+              className="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
             >
               <div className="aspect-[16/10] overflow-hidden bg-slate-100">
                 <HotelImage
@@ -446,7 +445,7 @@ export function HomePage() {
       </section>
 
       {/* 5. SPECIAL OFFERS & PACKAGES */}
-      <section className="bg-[#0F3D3E] text-white py-16">
+      <section className="bg-[#0F3D3E] text-white py-16" data-scroll-reveal>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -458,11 +457,12 @@ export function HomePage() {
             <p className="text-sm text-slate-300 max-w-md">{cms.specialOfferBanner}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-reveal-stagger>
             {offers.map((offer) => (
               <div
                 key={offer.id}
-                className="rounded-2xl bg-white/5 border border-white/15 p-6 flex flex-col justify-between space-y-5"
+                data-scroll-reveal
+                className="interactive-card rounded-2xl bg-white/5 border border-white/15 p-6 flex flex-col justify-between space-y-5"
               >
                 <div>
                   <p className="text-xs text-[#E2BE5B] font-medium">
@@ -499,17 +499,17 @@ export function HomePage() {
       </section>
 
       {/* 6. EXPLORE HARAR PREVIEW + GUEST TESTIMONIALS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16" data-scroll-reveal>
         {/* Explore Harar Banner */}
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 min-h-[280px]">
+          <div className="lg:col-span-5 min-h-[280px]" data-scroll-reveal>
             <HotelImage
               src={HOTEL_IMAGES.jugolGate}
               alt="Historic gate monument leading into the walled city of Harar Jugol"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center space-y-4">
+          <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center space-y-4" data-scroll-reveal>
             <p className="text-xs font-semibold text-[#C59B27]">
               Concierge Tours · {settings.toursPhone}
             </p>
@@ -557,11 +557,12 @@ export function HomePage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-reveal-stagger>
             {reviews.slice(0, 3).map((rev) => (
               <div
                 key={rev.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
+                data-scroll-reveal
+                className="interactive-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
               >
                 <div>
                   <div className="flex items-center gap-1 text-[#C59B27]" aria-label={`${rev.rating} out of 5 stars`}>
@@ -588,35 +589,45 @@ export function HomePage() {
       </section>
 
       {/* 7. CONTACT & LOCATION BAND */}
-      <section className="bg-[#F2EFE9] border-t border-slate-200 py-14">
+      <section className="bg-[#F2EFE9] border-t border-slate-200 py-14" data-scroll-reveal>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="space-y-2 max-w-xl">
             <p className="text-xs font-semibold text-[#C59B27]">Visit or Call Reception</p>
             <h2 className="text-3xl font-serif font-bold text-[#0F3D3E]">{t.contactTitle}</h2>
             <p className="text-sm text-slate-700 leading-relaxed">
-              {settings.address}. Our multilingual front desk assists in English, Amharic, and Afaan Oromoo around the clock.
+              {settings.address}. Our multilingual front desk assists in English, Amharic, and Afaan Oromoo.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="bg-white rounded-xl border border-slate-200 px-5 py-3.5 text-sm">
-              <span className="text-xs text-slate-500 block">Reception Desk</span>
+          <div className="grid w-full max-w-2xl grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
+              <span className="text-xs text-slate-500 block">24/7 Reception</span>
               <span className="font-mono font-bold text-[#0F3D3E] tabular-nums inline-flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-[#C59B27]" />
                 {settings.receptionPhone}
               </span>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 px-5 py-3.5 text-sm">
+            <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
               <span className="text-xs text-slate-500 block">Reservations & Tours</span>
               <span className="font-mono font-bold text-[#0F3D3E] tabular-nums inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#C59B27]" />
                 {settings.toursPhone}
               </span>
             </div>
+            <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
+              <span className="text-xs text-slate-500 block">Check-In / Check-Out</span>
+              <span className="font-semibold text-[#0F3D3E]">
+                {settings.checkInTime} / {settings.checkOutTime}
+              </span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
+              <span className="text-xs text-slate-500 block">Property Policy</span>
+              <span className="font-semibold text-[#0F3D3E]">{settings.smokeFreePolicy}</span>
+            </div>
             <button
               type="button"
               onClick={() => setCurrentPage('contact')}
-              className="px-5 py-3.5 rounded-xl bg-[#0F3D3E] text-white text-sm font-semibold hover:bg-[#165253]"
+              className="interactive-lift sm:col-span-2 min-h-12 px-5 py-3.5 rounded-xl bg-[#0F3D3E] text-white text-sm font-semibold hover:bg-[#165253]"
             >
               Directions & Inquiry Form
             </button>
