@@ -10,8 +10,8 @@
   --color-brand-sand: #F2EFE9;
   --color-brand-slate: #1E293B;
 
-  --font-serif: "Fraunces", Georgia, Cambria, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Fraunces", "Noto Serif Ethiopic", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -72,6 +72,10 @@
 
 .nav-link:not(.font-semibold):hover::after {
   transform: scaleX(1);
+}
+
+.language-switcher-menu {
+  animation: language-menu-enter 160ms ease-out both;
 }
 
 .mobile-nav-backdrop {
@@ -171,6 +175,17 @@
 @keyframes drawer-enter {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
+}
+
+@keyframes language-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes overlay-enter {

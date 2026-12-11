@@ -3,7 +3,17 @@ import { useApp } from '../../context/AppContext.tsx';
 import type { PublicPage } from '../../types/index.ts';
 
 export function Footer() {
-  const { settings, setCurrentPage, setViewMode, setAuthModalOpen, openBookingModal, setLookupModalOpen, currentUser } = useApp();
+  const {
+    settings,
+    t,
+    setCurrentPage,
+    setViewMode,
+    setAuthModalOpen,
+    openBookingModal,
+    setLookupModalOpen,
+    currentUser,
+  } = useApp();
+  const footer = t.footer;
 
   const navigate = (page: PublicPage) => {
     setViewMode('public');
@@ -20,22 +30,22 @@ export function Footer() {
             <div className="flex items-center gap-3">
               <img
                 src="/images/hotel/sumeya-logo.png"
-                alt="Sumeya Hotel Emblem"
+                alt={t.brandName}
                 className="w-10 h-10 rounded-full object-cover border border-white/20 shrink-0"
               />
-              <h3 className="text-2xl font-serif font-bold text-white">{settings.hotelName}</h3>
+              <h3 className="text-2xl font-serif font-bold text-white">{t.brandName}</h3>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Contemporary Ethiopian hospitality in the Silase commercial heart of Harar. Recognizable by our warm crimson-and-gold architecture, private balconies, and tranquil gated courtyard.
+              {footer.description}
             </p>
             <div className="flex items-center gap-2 text-xs text-[#E2BE5B]">
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>{settings.smokeFreePolicy}</span>
+              <span>{t.smokeFreeNotice}</span>
             </div>
             <div className="flex items-center gap-3 pt-1">
               <button
                 type="button"
-                aria-label="Sumeya Hotel Facebook"
+                aria-label={footer.facebook}
                 onClick={() => navigate('contact')}
                 className="w-9 h-9 rounded-lg bg-white/5 hover:bg-[#C59B27] text-slate-300 hover:text-white flex items-center justify-center transition-colors"
               >
@@ -43,7 +53,7 @@ export function Footer() {
               </button>
               <button
                 type="button"
-                aria-label="Sumeya Hotel Instagram"
+                aria-label={footer.instagram}
                 onClick={() => navigate('gallery')}
                 className="w-9 h-9 rounded-lg bg-white/5 hover:bg-[#C59B27] text-slate-300 hover:text-white flex items-center justify-center transition-colors"
               >
@@ -51,7 +61,7 @@ export function Footer() {
               </button>
               <button
                 type="button"
-                aria-label="Sumeya Hotel LinkedIn"
+                aria-label={footer.linkedin}
                 onClick={() => navigate('about')}
                 className="w-9 h-9 rounded-lg bg-white/5 hover:bg-[#C59B27] text-slate-300 hover:text-white flex items-center justify-center transition-colors"
               >
@@ -62,16 +72,16 @@ export function Footer() {
 
           {/* Hotel Navigation */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">Explore the Hotel</h4>
+            <h4 className="text-sm font-semibold text-white mb-4">{footer.exploreHotel}</h4>
             <ul className="space-y-2.5 text-sm">
               {[
-                { label: 'Home Overview', page: 'home' as PublicPage },
-                { label: 'Rooms & Executive Suites', page: 'rooms' as PublicPage },
-                { label: 'Facilities & Services', page: 'amenities' as PublicPage },
-                { label: 'Restaurant & Room Service', page: 'restaurant' as PublicPage },
-                { label: 'Harar Cultural Tours', page: 'explore' as PublicPage },
-                { label: 'Photo Gallery', page: 'gallery' as PublicPage },
-                { label: 'About Sumeya Hotel', page: 'about' as PublicPage },
+                { label: t.navHome, page: 'home' as PublicPage },
+                { label: t.featuredTitle, page: 'rooms' as PublicPage },
+                { label: t.servicesTitle, page: 'amenities' as PublicPage },
+                { label: t.navDining, page: 'restaurant' as PublicPage },
+                { label: t.navHarar, page: 'explore' as PublicPage },
+                { label: t.navGallery, page: 'gallery' as PublicPage },
+                { label: t.navAbout, page: 'about' as PublicPage },
               ].map((link) => (
                 <li key={link.page}>
                   <button
@@ -88,7 +98,7 @@ export function Footer() {
 
           {/* Guest Services & Access */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">Reservations &amp; Guest Services</h4>
+            <h4 className="text-sm font-semibold text-white mb-4">{footer.reservationsAndServices}</h4>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <button
@@ -96,7 +106,7 @@ export function Footer() {
                   onClick={() => openBookingModal()}
                   className="text-slate-300 hover:text-[#E2BE5B] transition-colors text-left"
                 >
-                  Reserve a Room Online
+                  {footer.reserveOnline}
                 </button>
               </li>
               <li>
@@ -105,7 +115,7 @@ export function Footer() {
                   onClick={() => setLookupModalOpen(true)}
                   className="text-slate-300 hover:text-[#E2BE5B] transition-colors text-left"
                 >
-                  Check or Modify Reservation
+                  {footer.checkOrModify}
                 </button>
               </li>
               <li>
@@ -117,7 +127,7 @@ export function Footer() {
                   }}
                   className="text-slate-300 hover:text-[#E2BE5B] transition-colors text-left"
                 >
-                  {currentUser ? 'My Account' : 'Guest & Staff Sign In'}
+                  {currentUser ? t.openDashboard : t.signIn}
                 </button>
               </li>
               <li>
@@ -126,7 +136,7 @@ export function Footer() {
                   onClick={() => navigate('contact')}
                   className="text-slate-400 hover:text-[#E2BE5B] transition-colors text-left"
                 >
-                  Corporate & Conference Inquiries
+                  {footer.corporateInquiries}
                 </button>
               </li>
             </ul>
@@ -134,7 +144,7 @@ export function Footer() {
 
           {/* Contact & Location */}
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4">Location & Reception</h4>
+            <h4 className="text-sm font-semibold text-white mb-4">{footer.locationAndReception}</h4>
             <div className="space-y-3 text-sm text-slate-400">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#C59B27] shrink-0 mt-0.5" />
@@ -142,11 +152,11 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C59B27] shrink-0" />
-                <span>Reception: {settings.receptionPhone}</span>
+                <span>{footer.reception}: {settings.receptionPhone}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C59B27] shrink-0" />
-                <span>Reservations & Tours: {settings.toursPhone}</span>
+                <span>{footer.reservationsTours}: {settings.toursPhone}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C59B27] shrink-0" />
@@ -154,15 +164,18 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Clock className="w-4 h-4 text-[#C59B27] shrink-0" />
-                <span>Check-in {settings.checkInTime} · Check-out {settings.checkOutTime}</span>
+                <span>{footer.checkIn} {settings.checkInTime} · {footer.checkOut} {settings.checkOutTime}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} Sumeya Hotel, Harar, Ethiopia. All rights reserved.</p>
-          <p>Rates displayed in Ethiopian Birr (ETB) · Complimentary breakfast &amp; high-speed Wi-Fi included.</p>
+          <p>{footer.allRightsReserved.replace('{year}', String(new Date().getFullYear()))}</p>
+          <p>
+            {footer.ratesAndBenefits} · {t.home.facilityHighlights[0]} ·{' '}
+            {t.home.facilityHighlights[1]}
+          </p>
         </div>
       </div>
     </footer>

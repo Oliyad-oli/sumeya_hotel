@@ -18,12 +18,14 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { HOTEL_IMAGES } from '../../data/initialData.ts';
 import { formatBirr } from '../../utils/bookingMath.ts';
+import { getDateLocale } from '../../translations/index.ts';
 import type { RoomCategoryId } from '../../types/index.ts';
 import { HotelImage } from '../../components/common/HotelImage.tsx';
 
 export function HomePage() {
   const {
     t,
+    language,
     cms,
     settings,
     categories,
@@ -97,6 +99,11 @@ export function HomePage() {
 
   const featuredCategories = categories;
   const topServices = services.slice(0, 6);
+  const home = t.home;
+  const dateFormatter = new Intl.DateTimeFormat(getDateLocale(language), { dateStyle: 'medium' });
+  const aboutHeading = language === 'en' ? cms.aboutHeading : home.aboutHeading;
+  const aboutSummary = language === 'en' ? cms.aboutSummary : home.aboutSummary;
+  const packagesSummary = language === 'en' ? cms.specialOfferBanner : home.packagesSummary;
 
   return (
     <main ref={mainRef} className="bg-[#FAF8F5] text-[#0F3D3E]">
@@ -115,15 +122,15 @@ export function HomePage() {
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="max-w-2xl space-y-5" data-scroll-reveal>
             <p className="text-xs sm:text-sm font-semibold text-[#F2D77E] tracking-wide">
-              Charleville Avenue · Harar, Ethiopia
+              {home.heroLocation}
             </p>
 
             <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-tight text-white">
-              Welcome to Sumeya Hotel
+              {home.heroTitle}
             </h1>
 
             <p className="text-base sm:text-lg text-white leading-relaxed max-w-xl">
-              Warm hospitality and timeless comfort in the heart of Harar.
+              {home.heroSubtitle}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
@@ -133,14 +140,14 @@ export function HomePage() {
                 className="interactive-lift inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#C59B27] hover:bg-[#AD861E] text-white font-semibold text-sm shadow-sm"
               >
                 <Calendar className="w-4 h-4" />
-                <span>Book Your Stay</span>
+                <span>{t.bookRoom}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentPage('rooms')}
                 className="interactive-lift inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 rounded-xl border border-white/70 hover:border-white hover:bg-white/10 text-white font-semibold text-sm"
               >
-                <span>Explore Rooms</span>
+                <span>{t.exploreRooms}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -190,7 +197,7 @@ export function HomePage() {
             >
               {[1, 2, 3].map((num) => (
                 <option key={num} value={num}>
-                  {num} Guest{num > 1 ? 's' : ''}
+                  {num} {num > 1 ? home.guests : home.guest}
                 </option>
               ))}
             </select>
@@ -208,7 +215,7 @@ export function HomePage() {
               <option value="all">{t.allCategories}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {language === 'en' ? c.name : home.roomCategories[c.id]?.name ?? c.name}
                 </option>
               ))}
             </select>
@@ -228,7 +235,7 @@ export function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#C59B27] tracking-wide">
-              Accommodations · Complimentary Breakfast &amp; Wi-Fi Included
+              {home.accommodationsKicker}
             </p>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#0F3D3E] mt-1">
               {t.featuredTitle}
@@ -239,7 +246,7 @@ export function HomePage() {
             onClick={() => setCurrentPage('rooms')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F3D3E] hover:text-[#C59B27] transition-colors self-start sm:self-auto"
           >
-            <span>Compare All Room Categories</span>
+            <span>{home.compareCategories}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -249,6 +256,7 @@ export function HomePage() {
             const availUnits = rooms.filter(
               (r) => r.categoryId === cat.id && r.status === 'available'
             ).length;
+            const roomCopy = language === 'en' ? cat : home.roomCategories[cat.id] ?? cat;
 
             return (
               <article
@@ -259,20 +267,21 @@ export function HomePage() {
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                   <HotelImage
                     src={cat.image}
-                    alt={cat.name}
+                    alt={roomCopy.name}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                   <div>
                     <p className="text-xs text-slate-500">
-                      {cat.bedConfig} · {cat.sizeSqm} sqm · Max {cat.maxGuests} guest(s)
+                      {roomCopy.bedConfig} · {cat.sizeSqm} {home.squareMeters} · {home.maxGuests}{' '}
+                      {cat.maxGuests} {cat.maxGuests === 1 ? home.guest : home.guests}
                     </p>
                     <h3 className="text-xl font-serif font-bold text-[#0F3D3E] mt-1.5">
-                      {cat.name}
+                      {roomCopy.name}
                     </h3>
                     <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                      {cat.tagline}
+                      {roomCopy.tagline}
                     </p>
                   </div>
 
@@ -289,7 +298,7 @@ export function HomePage() {
                           availUnits > 0 ? 'text-emerald-700' : 'text-amber-700'
                         }`}
                       >
-                        {availUnits > 0 ? `${availUnits} ready today` : 'Check dates'}
+                        {availUnits > 0 ? `${availUnits} ${home.readyToday}` : home.checkDates}
                       </span>
                     </div>
 
@@ -298,7 +307,7 @@ export function HomePage() {
                       onClick={() => openBookingModal({ categoryId: cat.id })}
                       className="w-full py-2.5 rounded-xl bg-[#0F3D3E] hover:bg-[#165253] text-white text-sm font-semibold transition-colors"
                     >
-                      Book {cat.name}
+                      {home.book} {roomCopy.name}
                     </button>
                   </div>
                 </div>
@@ -314,25 +323,20 @@ export function HomePage() {
           <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 min-h-[300px]" data-scroll-reveal>
             <HotelImage
               src={HOTEL_IMAGES.reception}
-              alt="Sumeya Hotel wood and granite reception desk with Welcome signage in Silase, Harar"
+              alt={home.aboutImageAlt}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="lg:col-span-6 flex flex-col justify-center space-y-5" data-scroll-reveal>
             <p className="text-xs font-semibold text-[#C59B27]">
-              Silase Landmark · Charleville Avenue
+              {home.aboutEyebrow}
             </p>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#0F3D3E]">
-              {cms.aboutHeading}
+              {aboutHeading}
             </h2>
-            <p className="text-base text-[#1E293B] leading-relaxed">{cms.aboutSummary}</p>
+            <p className="text-base text-[#1E293B] leading-relaxed">{aboutSummary}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm text-slate-700">
-              {[
-                'Distinctive red-and-yellow multi-story facade',
-                'Private guest balconies overlooking Silase',
-                'Gated entrance & free front parking courtyard',
-                '100% smoke-free indoor environment',
-              ].map((point) => (
+              {home.aboutHighlights.map((point) => (
                 <div key={point} className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#C59B27] shrink-0 mt-1" />
                   <span>{point}</span>
@@ -345,14 +349,14 @@ export function HomePage() {
                 onClick={() => setCurrentPage('about')}
                 className="px-5 py-2.5 rounded-xl bg-[#0F3D3E] text-white text-sm font-semibold hover:bg-[#165253] transition-colors"
               >
-                Read Our Story
+                {home.readStory}
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentPage('gallery')}
                 className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors"
               >
-                View Photo Gallery
+                {home.viewGallery}
               </button>
             </div>
           </div>
@@ -364,7 +368,7 @@ export function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#C59B27]">
-              Hospitality & Business Facilities
+              {home.servicesEyebrow}
             </p>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#0F3D3E] mt-1">
               {t.servicesTitle}
@@ -375,71 +379,78 @@ export function HomePage() {
             onClick={() => setCurrentPage('amenities')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F3D3E] hover:text-[#C59B27]"
           >
-            <span>View All {services.length} Facilities</span>
+            <span>{home.viewAllFacilities} {services.length} {home.facilities}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-reveal-stagger>
-          {topServices.map((srv) => (
-            <div
-              key={srv.id}
-              data-scroll-reveal
-              className="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
-            >
-              <div className="aspect-[16/10] overflow-hidden bg-slate-100">
-                <HotelImage
-                  src={srv.image}
-                  alt={srv.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-slate-500">
-                    {srv.category} ·{' '}
-                    {srv.complimentary
-                      ? 'Complimentary for Guests'
-                      : srv.priceETB > 0
-                      ? formatBirr(srv.priceETB)
-                      : 'À La Carte Menu'}
-                  </p>
-                  <h3 className="text-lg font-serif font-bold text-[#0F3D3E] mt-1">{srv.name}</h3>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">{srv.description}</p>
+          {topServices.map((srv) => {
+            const serviceCopy = language === 'en' ? srv : home.services[srv.id] ?? srv;
+            return (
+              <div
+                key={srv.id}
+                data-scroll-reveal
+                className="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-slate-100">
+                  <HotelImage
+                    src={srv.image}
+                    alt={serviceCopy.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
-                  {srv.schedule}
-                </p>
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <p className="text-xs font-medium text-slate-500">
+                      {serviceCopy.category} ·{' '}
+                      {srv.complimentary
+                        ? home.complimentaryForGuests
+                        : srv.priceETB > 0
+                          ? formatBirr(srv.priceETB)
+                          : home.aLaCarteMenu}
+                    </p>
+                    <h3 className="text-lg font-serif font-bold text-[#0F3D3E] mt-1">
+                      {serviceCopy.name}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                      {serviceCopy.description}
+                    </p>
+                  </div>
+                  <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
+                    {serviceCopy.schedule}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Highlight Icons Bar */}
         <div className="mt-8 bg-[#F2EFE9] rounded-2xl p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs font-semibold text-[#0F3D3E]">
           <div className="flex items-center gap-2.5">
             <Coffee className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>Complimentary Breakfast</span>
+            <span>{home.facilityHighlights[0]}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Wifi className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>Free High-Speed Wi-Fi</span>
+            <span>{home.facilityHighlights[1]}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Car className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>Gated On-Site Parking</span>
+            <span>{home.facilityHighlights[2]}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Building2 className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>Private Guest Balconies</span>
+            <span>{home.facilityHighlights[3]}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Utensils className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>On-Site Restaurant</span>
+            <span>{home.facilityHighlights[4]}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>Smoke-Free Property</span>
+            <span>{home.facilityHighlights[5]}</span>
           </div>
         </div>
       </section>
@@ -451,14 +462,19 @@ export function HomePage() {
             <div>
               <p className="text-xs font-semibold text-[#E2BE5B]">{t.offersTitle}</p>
               <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white mt-1">
-                Direct Booking Benefits & Packages
+                {home.packagesHeading}
               </h2>
             </div>
-            <p className="text-sm text-slate-300 max-w-md">{cms.specialOfferBanner}</p>
+            <p className="text-sm text-slate-300 max-w-md">{packagesSummary}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-reveal-stagger>
-            {offers.map((offer) => (
+            {offers.map((offer) => {
+              const offerCopy = language === 'en' ? offer : home.offers[offer.id] ?? offer;
+              const validUntil = dateFormatter.format(
+                new Date(`${offer.validUntil}T00:00:00`)
+              );
+              return (
               <div
                 key={offer.id}
                 data-scroll-reveal
@@ -466,21 +482,21 @@ export function HomePage() {
               >
                 <div>
                   <p className="text-xs text-[#E2BE5B] font-medium">
-                    {offer.categoryTag} · Valid until {offer.validUntil}
+                    {offerCopy.categoryTag} · {home.validUntil} {validUntil}
                   </p>
                   <h3 className="text-xl font-serif font-bold text-white mt-1.5">
-                    {offer.title}
+                    {offerCopy.title}
                   </h3>
                   <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                    {offer.description}
+                    {offerCopy.description}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-white/10 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-slate-400 block">Promo Code</span>
+                    <span className="text-xs text-slate-400 block">{home.promoCode}</span>
                     <span className="font-mono font-bold text-base text-[#E2BE5B]">
-                      {offer.code} ({offer.discountPercent}% OFF)
+                      {offer.code} ({offer.discountPercent}% {home.discountOff})
                     </span>
                   </div>
                   <button
@@ -489,11 +505,12 @@ export function HomePage() {
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C59B27] hover:bg-[#AD861E] text-white text-xs font-semibold"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Apply Offer</span>
+                    <span>{home.applyOffer}</span>
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -505,17 +522,17 @@ export function HomePage() {
           <div className="lg:col-span-5 min-h-[280px]" data-scroll-reveal>
             <HotelImage
               src={HOTEL_IMAGES.jugolGate}
-              alt="Historic gate monument leading into the walled city of Harar Jugol"
+              alt={home.hararImageAlt}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center space-y-4" data-scroll-reveal>
             <p className="text-xs font-semibold text-[#C59B27]">
-              Concierge Tours · {settings.toursPhone}
+              {home.conciergeTours} · {settings.toursPhone}
             </p>
             <h2 className="text-3xl font-serif font-bold text-[#0F3D3E]">{t.hararTitle}</h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Minutes from the UNESCO-listed Jugol Walled City, Arthur Rimbaud’s House, vibrant spice markets, and Harar’s iconic evening Hyena Gate tradition. Our concierge desk arranges trusted English, Amharic, and Afaan Oromoo guides.
+              {home.hararDescription}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <button
@@ -523,14 +540,14 @@ export function HomePage() {
                 onClick={() => setCurrentPage('explore')}
                 className="px-5 py-2.5 rounded-xl bg-[#0F3D3E] text-white text-sm font-semibold hover:bg-[#165253]"
               >
-                Explore Harar Guide & Tours
+                {home.hararGuide}
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentPage('restaurant')}
                 className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50"
               >
-                Explore Restaurant Menu
+                {home.restaurantMenu}
               </button>
             </div>
           </div>
@@ -540,7 +557,7 @@ export function HomePage() {
         <div>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold text-[#C59B27]">Verified Guest Feedback</p>
+              <p className="text-xs font-semibold text-[#C59B27]">{home.verifiedFeedback}</p>
               <h2 className="text-3xl font-serif font-bold text-[#0F3D3E] mt-1">
                 {t.reviewsTitle}
               </h2>
@@ -553,37 +570,45 @@ export function HomePage() {
               }}
               className="text-sm font-semibold text-[#0F3D3E] hover:text-[#C59B27] self-start sm:self-auto"
             >
-              {currentUser ? 'Share Your Experience →' : 'Sign In to Rate Your Stay →'}
+              {currentUser ? home.shareExperience : home.signInToRate}
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-reveal-stagger>
-            {reviews.slice(0, 3).map((rev) => (
-              <div
-                key={rev.id}
-                data-scroll-reveal
-                className="interactive-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-[#C59B27]" aria-label={`${rev.rating} out of 5 stars`}>
-                    {Array.from({ length: rev.rating }).map((_, idx) => (
-                      <Star key={idx} className="w-4 h-4 fill-[#C59B27]" />
-                    ))}
+            {reviews.slice(0, 3).map((rev) => {
+              const reviewCopy = language === 'en' ? rev : home.reviews[rev.id] ?? rev;
+              return (
+                <div
+                  key={rev.id}
+                  data-scroll-reveal
+                  className="interactive-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div>
+                    <div
+                      className="flex items-center gap-1 text-[#C59B27]"
+                      aria-label={`${rev.rating} ${home.stars}`}
+                    >
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-4 h-4 fill-[#C59B27]" />
+                      ))}
+                    </div>
+                    <h3 className="font-serif font-bold text-base text-[#0F3D3E] mt-3">
+                      {reviewCopy.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                      “{reviewCopy.comment}”
+                    </p>
                   </div>
-                  <h3 className="font-serif font-bold text-base text-[#0F3D3E] mt-3">
-                    {rev.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">“{rev.comment}”</p>
-                </div>
 
-                <div className="pt-3 border-t border-slate-100 text-xs">
-                  <p className="font-semibold text-[#0F3D3E]">{rev.guestName}</p>
-                  <p className="text-slate-500">
-                    {rev.guestLocation} · {rev.roomCategoryName}
-                  </p>
+                  <div className="pt-3 border-t border-slate-100 text-xs">
+                    <p className="font-semibold text-[#0F3D3E]">{rev.guestName}</p>
+                    <p className="text-slate-500">
+                      {rev.guestLocation} · {reviewCopy.roomCategoryName}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -592,44 +617,44 @@ export function HomePage() {
       <section className="bg-[#F2EFE9] border-t border-slate-200 py-14" data-scroll-reveal>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="space-y-2 max-w-xl">
-            <p className="text-xs font-semibold text-[#C59B27]">Visit or Call Reception</p>
+            <p className="text-xs font-semibold text-[#C59B27]">{home.visitReception}</p>
             <h2 className="text-3xl font-serif font-bold text-[#0F3D3E]">{t.contactTitle}</h2>
             <p className="text-sm text-slate-700 leading-relaxed">
-              {settings.address}. Our multilingual front desk assists in English, Amharic, and Afaan Oromoo.
+              {settings.address}. {home.contactDescriptionAfterAddress}
             </p>
           </div>
 
           <div className="grid w-full max-w-2xl grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
-              <span className="text-xs text-slate-500 block">24/7 Reception</span>
+              <span className="text-xs text-slate-500 block">{home.receptionLabel}</span>
               <span className="font-mono font-bold text-[#0F3D3E] tabular-nums inline-flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-[#C59B27]" />
                 {settings.receptionPhone}
               </span>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
-              <span className="text-xs text-slate-500 block">Reservations & Tours</span>
+              <span className="text-xs text-slate-500 block">{home.reservationsToursLabel}</span>
               <span className="font-mono font-bold text-[#0F3D3E] tabular-nums inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#C59B27]" />
                 {settings.toursPhone}
               </span>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
-              <span className="text-xs text-slate-500 block">Check-In / Check-Out</span>
+              <span className="text-xs text-slate-500 block">{home.checkInOutLabel}</span>
               <span className="font-semibold text-[#0F3D3E]">
                 {settings.checkInTime} / {settings.checkOutTime}
               </span>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 text-sm">
-              <span className="text-xs text-slate-500 block">Property Policy</span>
-              <span className="font-semibold text-[#0F3D3E]">{settings.smokeFreePolicy}</span>
+              <span className="text-xs text-slate-500 block">{home.propertyPolicy}</span>
+              <span className="font-semibold text-[#0F3D3E]">{t.smokeFreeNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setCurrentPage('contact')}
               className="interactive-lift sm:col-span-2 min-h-12 px-5 py-3.5 rounded-xl bg-[#0F3D3E] text-white text-sm font-semibold hover:bg-[#165253]"
             >
-              Directions & Inquiry Form
+              {home.directions}
             </button>
           </div>
         </div>

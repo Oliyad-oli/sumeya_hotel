@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Menu, X, Calendar, UserCheck, Search, Globe } from 'lucide-react';
+import { Menu, X, Calendar, UserCheck, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
-import type { PublicPage, SupportedLanguage } from '../../types/index.ts';
+import type { PublicPage } from '../../types/index.ts';
+import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 
 export function Navbar() {
   const {
@@ -63,7 +64,7 @@ export function Navbar() {
         >
           <img
             src="/images/hotel/sumeya-logo.png"
-            alt="Sumeya Hotel Emblem"
+            alt={t.brandName}
             className="w-9 h-9 rounded-full object-cover border border-slate-200/80 shadow-xs shrink-0"
           />
           <span>{t.brandName}</span>
@@ -71,8 +72,8 @@ export function Navbar() {
 
         {/* Zone 2: 5 concise single-line text links */}
         <nav
-          aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600"
+          aria-label={t.primaryNavigation}
+          className="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-600"
         >
           {navItems.map((item) => {
             const isActive = currentPage === item.id;
@@ -94,23 +95,13 @@ export function Navbar() {
         </nav>
 
         {/* Zone 3: Single-line actions + Primary CTA */}
-        <div className="hidden lg:flex items-center gap-4 shrink-0">
-          <div className="flex items-center gap-1 text-xs font-medium text-slate-500 border-r border-slate-200 pr-3">
-            <Globe className="w-3.5 h-3.5 text-slate-400 mr-0.5" aria-hidden="true" />
-            {(['en', 'am', 'om'] as SupportedLanguage[]).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => setLanguage(lang)}
-                className={`px-1.5 py-0.5 rounded uppercase transition-colors ${
-                  language === lang
-                    ? 'text-[#0F3D3E] font-bold underline decoration-[#C59B27] underline-offset-4'
-                    : 'hover:text-[#0F3D3E]'
-                }`}
-              >
-                {lang}
-              </button>
-            ))}
+        <div className="hidden xl:flex items-center gap-3 shrink-0">
+          <div className="border-r border-slate-200 pr-3">
+            <LanguageSwitcher
+              language={language}
+              label={t.languageLabel}
+              onChange={setLanguage}
+            />
           </div>
 
           <button
@@ -151,18 +142,18 @@ export function Navbar() {
         </div>
 
         {/* Mobile Menu Trigger */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
+        <div className="flex xl:hidden items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => openBookingModal()}
-            className="px-3 py-1.5 rounded-lg bg-[#C59B27] text-white text-xs font-semibold whitespace-nowrap"
+            className="min-h-11 max-w-[38vw] shrink rounded-lg bg-[#C59B27] px-2 py-1.5 text-center text-[11px] font-semibold leading-tight text-white"
           >
-            {t.bookRoom}
+            {t.shortBookRoom}
           </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? t.closeMenu : t.openMenu}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
             className="p-2 rounded-lg text-slate-700 hover:bg-slate-100"
@@ -175,10 +166,10 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && createPortal(
-        <div className="mobile-nav-backdrop fixed inset-0 z-[60] lg:hidden">
+        <div className="mobile-nav-backdrop fixed inset-0 z-[60] xl:hidden">
           <button
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t.closeMenu}
             onClick={() => setMobileMenuOpen(false)}
             className="absolute inset-0 h-full w-full bg-slate-950/50"
           />
@@ -186,14 +177,14 @@ export function Navbar() {
             id="mobile-navigation-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
+            aria-label={t.mobileNavigation}
             className="mobile-nav-drawer absolute right-0 top-0 z-10 flex h-full w-[88vw] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white px-5 pb-6 pt-5 shadow-2xl"
           >
             <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
               <span className="font-serif text-xl font-bold text-[#0F3D3E]">{t.brandName}</span>
               <button
                 type="button"
-                aria-label="Close navigation menu"
+                aria-label={t.closeMenu}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100"
               >
@@ -201,7 +192,7 @@ export function Navbar() {
               </button>
             </div>
 
-            <nav aria-label="Mobile Navigation" className="space-y-1">
+            <nav aria-label={t.mobileNavigation} className="space-y-1">
               {[
                 { id: 'home' as PublicPage, label: t.navHome },
                 { id: 'rooms' as PublicPage, label: t.navRooms },
@@ -228,20 +219,13 @@ export function Navbar() {
             </nav>
 
             <div className="mt-5 border-t border-slate-200 pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Language</p>
-              <div className="flex items-center gap-2">
-                {(['en', 'am', 'om'] as SupportedLanguage[]).map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setLanguage(lang)}
-                    className={`min-h-10 min-w-12 rounded-lg px-3 text-xs font-semibold uppercase ${
-                      language === lang ? 'bg-[#C59B27] text-white' : 'bg-slate-100 text-slate-700'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-slate-600">{t.languageLabel}</p>
+                <LanguageSwitcher
+                  language={language}
+                  label={t.languageLabel}
+                  onChange={setLanguage}
+                />
               </div>
             </div>
 

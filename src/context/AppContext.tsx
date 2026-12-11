@@ -314,6 +314,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentPage, setCurrentPage] = useState<PublicPage>('home');
   const [viewMode, setViewMode] = useState<'public' | 'dashboard'>('public');
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const updateLanguage = useCallback((nextLanguage: SupportedLanguage) => {
+    setLanguage(nextLanguage);
+    document.documentElement.lang = nextLanguage;
+  }, []);
+
   // Strict security rule: Auth Bearer token stored in React/JS memory only (never localStorage)
   const tokenRef = useRef<string | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -901,7 +910,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         language,
-        setLanguage,
+        setLanguage: updateLanguage,
         t: TRANSLATIONS[language],
         currentPage,
         setCurrentPage,
