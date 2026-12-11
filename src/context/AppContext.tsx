@@ -40,6 +40,7 @@ import {
 } from '../data/initialData.ts';
 import { TRANSLATIONS } from '../translations/index.ts';
 import type { TranslationPack } from '../translations/index.ts';
+import { getStoredSession, localApiFetch } from '../services/localHotelStore.ts';
 
 export interface SearchPrefill {
   checkIn: string;
@@ -310,9 +311,14 @@ function getDefaultDateOffset(days: number): string {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const storedSessionRef = useRef<ReturnType<typeof getStoredSession> | undefined>(undefined);
+  if (storedSessionRef.current === undefined) {
+    storedSessionRef.current = getStoredSession();
+  }
+  const initialSession = storedSessionRef.current;
   const [language, setLanguage] = useState<SupportedLanguage>('en');
   const [currentPage, setCurrentPage] = useState<PublicPage>('home');
-  const [viewMode, setViewMode] = useState<'public' | 'dashboard'>('public');
+  const [viewMode, setViewMode] = useState<'public' | 'dashboard'>(initialSession ? 'dashboard' : 'public');
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -323,9 +329,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = nextLanguage;
   }, []);
 
-  // Strict security rule: Auth Bearer token stored in React/JS memory only (never localStorage)
-  const tokenRef = useRef<string | null>(null);
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const tokenRef = useRef<string | null>(initialSession?.token || null);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(initialSession?.user || null);
   const [authLoading, setAuthLoading] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -380,16 +385,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
 
   const apiFetch = useCallback(async (url: string, options: RequestInit = {}) => {
-    const headers = new Headers(options.headers || {});
-    if (!headers.has('Content-Type') && options.body) {
-      headers.set('Content-Type', 'application/json');
-    }
-    if (tokenRef.current) {
-      headers.set('Authorization', `Bearer ${tokenRef.current}`);
-    }
-    const res = await fetch(url, { ...options, headers });
-    const data = await res.json().catch(() => ({}));
-    return { res, data };
+    return localApiFetch(url, options, tokenRef.current);
   }, []);
 
   const refreshPublicBootstrap = useCallback(async () => {
